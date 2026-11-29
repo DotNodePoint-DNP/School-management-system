@@ -1,4 +1,5 @@
 model User {
+    sentNotices Notification[]
     id                 String    @id @default(uuid(7)) @db.Uuid
     email              String?   @unique
     phone              String?   @unique

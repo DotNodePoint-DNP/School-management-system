@@ -122,6 +122,8 @@ export const PERMISSIONS = [
   'fees:late-fee-apply',
   'fees:print-signed',
   'fees:remind',
+  'notifications:send',
+  'notifications:history',
   'portal:access',
   'exams:release',
 ] as const;

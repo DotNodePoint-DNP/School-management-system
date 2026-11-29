@@ -16,6 +16,7 @@ import {
 import { fromPaisa } from '../../common/utils/money.js';
 import { toPaginated } from '../../common/dto/pagination.dto.js';
 import { AuditService } from '../audit-logs/audit.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import type { AuthUser } from '../auth/auth.types.js';
 import { PortalAccessService } from '../portal/portal-access.service.js';
 import { InvoiceBalanceService } from './invoice-balance.service.js';
@@ -116,6 +117,7 @@ export class QrClaimsService {
     private balances: InvoiceBalanceService,
     private access: PortalAccessService,
     private audit: AuditService,
+    private notifications: NotificationsService,
   ) {}
 
   active() {
@@ -533,6 +535,7 @@ export class QrClaimsService {
                 'Receipt does not match this guardian, reference, amount and invoice allocation',
               );
             paymentId = receipt.id;
+            await this.notifications.payment(tx, receipt.id, actor.id, claim.guardianId);
           } else {
             const posted = await this.payments.recordIn(
               tx,

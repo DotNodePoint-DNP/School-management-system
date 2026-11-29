@@ -15,6 +15,8 @@ import {
 import { ThemeToggle } from "@/components/ui/Toggle";
 import { useAuthStore } from "@/modules/auth/store/auth-store";
 import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
+import { notifications } from "@/modules/notifications/services/notifications";
 
 export type HeaderUser = {
   displayName: string;
@@ -25,6 +27,7 @@ export type HeaderUser = {
 
 export default function DashboardHeader({ user }: { user?: HeaderUser }) {
   const router = useRouter();
+  const unread = useQuery({ queryKey: ["notifications", "unread"], queryFn: notifications.unread, refetchInterval: 60000 });
   const signOut = useAuthStore((state) => state.signOut);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -79,15 +82,15 @@ export default function DashboardHeader({ user }: { user?: HeaderUser }) {
 
       {/* Control Actions & User Utilities */}
       <div className="flex items-center gap-3">
-        <button
-          type="button"
-          disabled
-          aria-label="Notifications (coming soon)"
-          title="Notifications (coming soon)"
-          className="grid size-10 place-items-center rounded-md border border-line bg-background text-muted disabled:cursor-default"
+        <Link
+          href="/dashboard/notifications"
+          aria-label={`Notifications${unread.data?.count ? ", " + unread.data.count + " unread" : ""}`}
+          title="Notifications"
+          className="relative grid size-10 place-items-center rounded-md border border-line bg-background text-ink"
         >
           <Bell aria-hidden="true" className="size-4" />
-        </button>
+          {!!unread.data?.count && <span className="absolute -right-1 -top-1 rounded-full bg-navy px-1 text-[10px] text-white">{Math.min(unread.data.count,99)}{unread.data.count>99 && "+"}</span>}
+        </Link>
 
         <div className="flex items-center border-l border-line pl-3">
           <ThemeToggle />

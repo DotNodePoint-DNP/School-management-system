@@ -1,0 +1,35 @@
+model Notification {
+  id String @id @default(uuid(7)) @db.Uuid
+  key String @unique
+  subject String
+  body String
+  audience String
+  fingerprint String?
+  senderId String? @db.Uuid
+  sender User? @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  paymentId String? @unique @db.Uuid
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  deliveries NoticeDelivery[]
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+model NoticeDelivery {
+  id String @id @default(uuid(7)) @db.Uuid
+  noticeId String @db.Uuid
+  notice Notification @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+  userId String? @db.Uuid
+  guardianId String? @db.Uuid
+  staffId String? @db.Uuid
+  email String?
+  readAt DateTime? @db.Timestamptz(6)
+  emailState String
+  reason String?
+  attempts Int @default(0)
+  nextAttempt DateTime @default(now()) @db.Timestamptz(6)
+  @@unique([noticeId, userId])
+  @@index([userId, readAt])
+  @@index([emailState, nextAttempt])
+  @@map("notice_deliveries")
+}

@@ -8,7 +8,7 @@ export interface SendResult {
 
 /** A delivery channel. A real gateway is one more class registered in DRIVERS; nothing else changes. */
 interface Driver {
-  send(to: string, subject: string | null, text: string): Promise<void>;
+  send(to: string, subject: string | null, text: string, deliveryKey?: string): Promise<void>;
 }
 
 class ConsoleDriver implements Driver {
@@ -26,10 +26,10 @@ class ConsoleDriver implements Driver {
 class GatewayDriver implements Driver {
   constructor(private readonly url: string, private readonly token: string, private readonly channel: string) {}
 
-  async send(to: string, subject: string | null, text: string): Promise<void> {
+  async send(to: string, subject: string | null, text: string, deliveryKey?: string): Promise<void> {
     const response = await fetch(this.url, {
       method: 'POST', redirect: 'error',
-      headers: { Authorization: `Bearer ${this.token}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${this.token}`, 'Content-Type': 'application/json', ...(deliveryKey ? {'Idempotency-Key': deliveryKey} : {}) },
       body: JSON.stringify({ channel: this.channel, to, subject, text }),
       signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
     });
@@ -68,8 +68,8 @@ export class MessagingService {
     return this.deliver('sms', this.sms, to, null, text);
   }
 
-  sendEmail(to: string, subject: string, text: string): Promise<SendResult> {
-    return this.deliver('email', this.email, to, subject, text);
+  sendEmail(to: string, subject: string, text: string, deliveryKey?: string): Promise<SendResult> {
+    return this.deliver('email', this.email, to, subject, text, deliveryKey);
   }
 
   private build(key: string, channel: string, config: ConfigService): Driver {
@@ -88,11 +88,12 @@ export class MessagingService {
     to: string,
     subject: string | null,
     text: string,
+    deliveryKey?: string,
   ): Promise<SendResult> {
     let timer: NodeJS.Timeout | undefined;
     try {
       await Promise.race([
-        driver.send(to, subject, text),
+          driver.send(to, subject, text, deliveryKey),
         new Promise<never>((_, reject) => {
           timer = setTimeout(
             () => reject(new Error('Delivery timed out')),
