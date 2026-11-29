@@ -105,6 +105,8 @@ export const PERMISSIONS = [
   'fees:adjust',
   'fees:adjust-approve',
 
+  'fees:qr-manage',
+  'fees:qr-review',
   'fees:payment-record',
   'fees:payment-backdate',
   'fees:payment-reverse',
@@ -120,6 +122,8 @@ export const PERMISSIONS = [
   'fees:late-fee-apply',
   'fees:print-signed',
   'fees:remind',
+  'notifications:send',
+  'notifications:history',
   'portal:access',
   'exams:release',
 ] as const;

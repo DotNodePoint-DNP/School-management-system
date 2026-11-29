@@ -137,6 +137,22 @@ Send an authenticated request with a JSON body such as the following to create a
 }
 ```
 
+## Private notifications
+
+Deploy the API database migrations before deploying the notification-enabled apps. From the workspace root, run `pnpm --filter api exec prisma migrate deploy` against the intended database. The dashboard bell opens the personal inbox. The migration grants the existing ADMIN role permission to compose announcements and review delivery history.
+
+Enable the desired API environment settings and restart the API.
+
+| Setting | Effect |
+|---|---|
+| `PAYMENT_NOTIFICATIONS=true` | Creates a private confirmation when a cashier records a payment or a QR claim is approved. The recipient is the identified paying guardian with access to a child on the receipt. |
+| `SCHOOL_ANNOUNCEMENTS=true` | Enables preview and send for staff with `notifications:send`. Everyone includes eligible parents and active teaching staff. |
+| `NOTIFICATION_EMAIL=true` | Queues emails for new messages and runs the delivery worker. Configure `EMAIL_PROVIDER=gateway`, `MESSAGING_GATEWAY_URL` and `MESSAGING_GATEWAY_TOKEN` first. |
+
+The gateway receives one email per delivery and a stable `Idempotency-Key` header. Configure it to deduplicate retries, including requests that time out after acceptance. Delivery history reports gateway acceptance. Verify mailbox arrival with a school-controlled address before sending broadly. Staff with `notifications:history` can review outcomes. Retrying failed deliveries requires both notification permissions.
+
+Disabling notification email pauses pending deliveries. Re-enabling it resumes the queue. Messages created while email was disabled keep their skipped status. The existing SMS and fee-reminder settings operate independently.
+
 ## License
 
 This project is proprietary software. All rights reserved.

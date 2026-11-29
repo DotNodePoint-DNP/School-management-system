@@ -59,6 +59,15 @@ class EnvVars {
   @IsIn(['console', 'disabled', 'gateway'])
   EMAIL_PROVIDER: string = 'disabled';
 
+  @IsIn(['true', 'false'])
+  PAYMENT_NOTIFICATIONS = 'false';
+
+  @IsIn(['true', 'false'])
+  SCHOOL_ANNOUNCEMENTS = 'false';
+
+  @IsIn(['true', 'false'])
+  NOTIFICATION_EMAIL = 'false';
+
   @IsString()
   @IsNotEmpty()
   @MaxLength(60)
@@ -120,6 +129,9 @@ export function validateEnv(config: Record<string, unknown>): EnvVars {
     validated.STORAGE_DRIVER !== 'r2'
   ) {
     throw new Error('STORAGE_DRIVER must be "r2" in production');
+  }
+  if (validated.NOTIFICATION_EMAIL === 'true' && validated.EMAIL_PROVIDER !== 'gateway') {
+    throw new Error('NOTIFICATION_EMAIL requires EMAIL_PROVIDER=gateway');
   }
   return validated;
 }
