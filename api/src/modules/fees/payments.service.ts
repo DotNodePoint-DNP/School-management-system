@@ -24,6 +24,7 @@ import { reserveSequence } from '../../common/utils/sequence.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AuditService } from '../audit-logs/audit.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import type { AuthUser } from '../auth/auth.types.js';
 import type {
   ListPaymentsQueryDto,
@@ -159,6 +160,7 @@ export class PaymentsService {
     private readonly balances: InvoiceBalanceService,
     private readonly credit: CreditService,
     private readonly days: DayLockService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   // ---------------------------------------------------------------- recording
@@ -492,6 +494,7 @@ export class PaymentsService {
         credit: fromPaisa(remainder),
       },
     });
+    await this.notifications.payment(tx, id, actor.id, dto.payerGuardianId);
     return { id, duplicate: false };
   }
 

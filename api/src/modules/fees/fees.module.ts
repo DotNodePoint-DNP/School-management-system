@@ -5,6 +5,7 @@ import {
 import { QrClaimsService } from './qr-claims.service.js';
 import { PortalAccessService } from '../portal/portal-access.service.js';
 import { Module } from '@nestjs/common';
+import { NotificationsModule } from '../notifications/notifications.module.js';
 import { AcademicYearsModule } from '../academic-years/academic-years.module.js';
 import { ClassesModule } from '../classes/classes.module.js';
 import { BillingPeriodsService } from './billing-periods.service.js';
@@ -48,7 +49,7 @@ import { FeeRemindersController } from './fee-reminders.controller.js';
 import { FeeRemindersService } from './fee-reminders.service.js';
 
 @Module({
-  imports: [AcademicYearsModule, ClassesModule],
+  imports: [AcademicYearsModule, ClassesModule, NotificationsModule],
   controllers: [
     FinanceQrController,
     FamilyQrController,

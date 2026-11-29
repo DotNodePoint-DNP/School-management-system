@@ -4,6 +4,7 @@ import { AuditService } from '../src/modules/audit-logs/audit.service.js';
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { ConfigService } from '@nestjs/config';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -268,6 +269,8 @@ describe('Payments, receipts and allocation (e2e)', () => {
     configureApp(app);
     await app.init();
     prisma = app.get(PrismaService);
+    app.get(ConfigService).set('PAYMENT_NOTIFICATIONS', 'true');
+    app.get(ConfigService).set('SCHOOL_ANNOUNCEMENTS', 'true');
 
     const flag = await prisma.$queryRaw<
       { v: string | null }[]
@@ -333,6 +336,8 @@ describe('Payments, receipts and allocation (e2e)', () => {
     }
 
     await makeUser('setup', [
+      ['notifications', 'send'],
+      ['notifications', 'history'],
       ['fees', 'qr-manage'],
       ['fees', 'qr-review'],
       ['fees', 'read'],
@@ -1191,6 +1196,65 @@ describe('Payments, receipts and allocation (e2e)', () => {
     ])
       expect(text).not.toContain(secret);
   });
+  it('sends a previewed announcement once and scopes reads to its recipient', async ({
+    skip,
+  }) => {
+    if (blocked) skip();
+    const draft = {
+      audience: 'PARENT',
+      recipientId: guardianId,
+      subject: 'School message',
+      body: 'Please visit the office.',
+    };
+    await post('/notifications/preview', draft, token.parent).expect(403);
+    const preview = (
+      await post('/notifications/preview', draft, token.setup).expect(201)
+    ).body.data;
+    expect(preview).toMatchObject({ recipients: 1, inbox: 1, email: 0 });
+    const send = {
+      ...draft,
+      fingerprint: preview.fingerprint,
+      requestId: randomUUID(),
+    };
+    await post(
+      '/notifications/announcements',
+      { ...send, body: 'Changed' },
+      token.setup,
+    ).expect(409);
+    const message = (
+      await post('/notifications/announcements', send, token.setup).expect(201)
+    ).body.data;
+    expect(
+      (
+        await post('/notifications/announcements', send, token.setup).expect(
+          201,
+        )
+      ).body.data.id,
+    ).toBe(message.id);
+    const item = await prisma.noticeDelivery.findFirstOrThrow({
+      where: { noticeId: message.id },
+    });
+    expect(
+      (
+        await post(
+          '/notifications/' + item.id + '/read',
+          {},
+          token.plain,
+        ).expect(201)
+      ).body.data.count,
+    ).toBe(0);
+    expect(
+      (
+        await post(
+          '/notifications/' + item.id + '/read',
+          {},
+          token.parent,
+        ).expect(201)
+      ).body.data.count,
+    ).toBe(1);
+    await get('/notifications/history', token.setup).expect(200);
+    await prisma.notification.delete({ where: { id: message.id } });
+  });
   it('only a verified QR approval posts money and concurrent retries return one receipt', async ({
     skip,
   }) => {
@@ -1379,6 +1443,11 @@ describe('Payments, receipts and allocation (e2e)', () => {
       allocations: [{ invoiceId }],
     });
     expect([userId.setup, userId.reviewer]).toContain(posted.receivedById);
+    const noticeWhere = {
+      notice: { paymentId: posted.id },
+      userId: userId.parent,
+    };
+    expect(await prisma.noticeDelivery.count({ where: noticeWhere })).toBe(1);
     const dues = (await get('/dues?studentIds=' + child)).body.data.students[0]
       .invoices as { id: string; outstanding: number }[];
     expect(dues.find((i) => i.id === invoiceId)?.outstanding).toBe(5000);
@@ -1502,11 +1571,23 @@ describe('Payments, receipts and allocation (e2e)', () => {
       ).body.data.paymentId,
     ).toBe(receipt.id);
     expect(await balance(child)).toBe(alreadyPosted);
+    expect(
+      await prisma.noticeDelivery.count({
+        where: { notice: { paymentId: receipt.id }, userId: userId.parent },
+      }),
+    ).toBe(1);
+    const visibleIds = async () =>
+      (
+        (await get('/notifications?pageSize=100', token.parent).expect(200))
+          .body.data as { notice: { paymentId: string | null } }[]
+      ).map((r) => r.notice.paymentId);
+    expect(await visibleIds()).toContain(receipt.id);
 
     await prisma.studentGuardian.updateMany({
       where: { guardianId, studentId: child },
       data: { portalAccess: false },
     });
+    expect(await visibleIds()).not.toContain(receipt.id);
     await get('/portal/children/' + child + '/qr' + proof, token.parent).expect(
       404,
     );
