@@ -14,7 +14,7 @@ export function configureApp(app: INestApplication): void {
   const config = app.get(ConfigService);
 
   app.use(helmet());
-    app.use(requestContextMiddleware);
+  app.use(requestContextMiddleware);
   app.use(cookieParser());
   app.enableCors({
     origin: config
@@ -22,6 +22,8 @@ export function configureApp(app: INestApplication): void {
       .split(',')
       .map((o) => o.trim()),
     credentials: true,
+    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
   });
   app.setGlobalPrefix('api');
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
