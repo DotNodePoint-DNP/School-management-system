@@ -6,7 +6,6 @@ export interface SendResult {
   error?: string;
 }
 
-/** A delivery channel. A real gateway is one more class registered in DRIVERS; nothing else changes. */
 interface Driver {
   send(to: string, subject: string | null, text: string, deliveryKey?: string): Promise<void>;
 }
@@ -44,6 +43,26 @@ class DisabledDriver implements Driver {
   }
 }
 
+class ResendEmailDriver implements Driver {
+  constructor(private readonly apiKey: string, private readonly from: string) {}
+
+  async send(to: string, subject: string, text: string, deliveryKey?: string): Promise<void> {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      redirect: 'error',
+      headers: {
+        Authorization: `Bearer ${this.apiKey}`,
+        'Content-Type': 'application/json',
+        ...(deliveryKey ? { 'Idempotency-Key': deliveryKey } : {}),
+      },
+      body: JSON.stringify({ from: this.from, to, subject, text }),
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+    });
+    await response.body?.cancel();
+    if (!response.ok) throw new Error(`Resend rejected email (HTTP ${response.status})`);
+  }
+}
+
 const DRIVERS: Record<string, (channel: string) => Driver> = {
   console: (channel) => new ConsoleDriver(channel),
   disabled: () => new DisabledDriver(),
@@ -74,6 +93,12 @@ export class MessagingService {
 
   private build(key: string, channel: string, config: ConfigService): Driver {
     const name = config.getOrThrow<string>(key);
+    if (channel === 'email' && name === 'resend') {
+      return new ResendEmailDriver(
+        config.getOrThrow<string>('RESEND_API_KEY'),
+        config.getOrThrow<string>('RESEND_FROM'),
+      );
+    }
     if (name === 'gateway') {
       return new GatewayDriver(config.getOrThrow<string>('MESSAGING_GATEWAY_URL'), config.getOrThrow<string>('MESSAGING_GATEWAY_TOKEN'), channel);
     }

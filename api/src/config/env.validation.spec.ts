@@ -22,6 +22,13 @@ describe('validateEnv', () => {
     expect(validateEnv({ ...config, MESSAGING_GATEWAY_URL: 'https://example.org/send', MESSAGING_GATEWAY_TOKEN: 'test-token' }).SMS_PROVIDER).toBe('gateway');
   });
 
+  it('requires a key and valid sender for Resend and permits queued email', () => {
+    const config = { ...validEnv, EMAIL_PROVIDER: 'resend', NOTIFICATION_EMAIL: 'true' };
+    expect(() => validateEnv(config)).toThrow('RESEND_API_KEY');
+    expect(() => validateEnv({ ...config, RESEND_API_KEY: 'test-key', RESEND_FROM: 'invalid' })).toThrow('RESEND_FROM');
+    expect(validateEnv({ ...config, RESEND_API_KEY: 'test-key', RESEND_FROM: 'School Office <office@school.example>' }).SMS_PROVIDER).toBe('disabled');
+  });
+
   it('rejects a missing database URL', () => {
     const { DATABASE_URL: _databaseUrl, ...invalidEnv } = validEnv;
     expect(() => validateEnv(invalidEnv)).toThrow('DATABASE_URL');

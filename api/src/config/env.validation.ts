@@ -1,5 +1,6 @@
 import { Type, plainToInstance } from 'class-transformer';
 import {
+  IsEmail,
   IsEnum,
   IsIn,
   IsInt,
@@ -56,8 +57,17 @@ class EnvVars {
   @IsIn(['console', 'disabled', 'gateway'])
   SMS_PROVIDER: string = 'disabled';
 
-  @IsIn(['console', 'disabled', 'gateway'])
+  @IsIn(['console', 'disabled', 'gateway', 'resend'])
   EMAIL_PROVIDER: string = 'disabled';
+
+  @ValidateIf((o: EnvVars) => o.EMAIL_PROVIDER === 'resend')
+  @IsString()
+  @IsNotEmpty()
+  RESEND_API_KEY?: string;
+
+  @ValidateIf((o: EnvVars) => o.EMAIL_PROVIDER === 'resend')
+  @IsEmail({ allow_display_name: true })
+  RESEND_FROM?: string;
 
   @IsIn(['true', 'false'])
   PAYMENT_NOTIFICATIONS = 'false';
@@ -130,8 +140,8 @@ export function validateEnv(config: Record<string, unknown>): EnvVars {
   ) {
     throw new Error('STORAGE_DRIVER must be "r2" in production');
   }
-  if (validated.NOTIFICATION_EMAIL === 'true' && validated.EMAIL_PROVIDER !== 'gateway') {
-    throw new Error('NOTIFICATION_EMAIL requires EMAIL_PROVIDER=gateway');
+  if (validated.NOTIFICATION_EMAIL === 'true' && !['gateway', 'resend'].includes(validated.EMAIL_PROVIDER)) {
+    throw new Error('NOTIFICATION_EMAIL requires EMAIL_PROVIDER=gateway or resend');
   }
   return validated;
 }
