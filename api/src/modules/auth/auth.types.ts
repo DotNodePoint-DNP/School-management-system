@@ -1,6 +1,7 @@
 import type { Request } from 'express';
 
 export interface AuthUser {
+  recoveryEmailVerified?: boolean;
   id: string;
   fullName: string;
   email: string | null;
@@ -11,6 +12,7 @@ export interface AuthUser {
 }
 
 export interface AccessTokenPayload {
+  version?: number;
   sub: string;
 }
 

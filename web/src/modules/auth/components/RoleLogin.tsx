@@ -132,9 +132,6 @@ export function RoleLogin() {
             </label>
             <label className="block text-[10px] font-semibold text-[#4e6963]">
               Password
-              <span className="float-right text-[9px] font-normal text-[#89958f]">
-                Need help? Contact your school administrator.
-              </span>
               <div className="relative mt-2">
                 <input
                   className="box-border block w-full rounded border border-[#dfe2d8] bg-[#f8f7f0] p-[13px_40px_13px_12px] text-[11px] text-[#183d3b] outline-none focus:border-[#6a9a8c]"
@@ -185,6 +182,9 @@ export function RoleLogin() {
                 </button>
               </div>
             </label>
+            <Link href="/auth/forgot-password" className="text-xs font-semibold text-teal underline">
+              Forgot password?
+            </Link>
             {error && (
               <p
                 className="m-0 text-[10px] leading-[1.5] text-[#b45e4f]"

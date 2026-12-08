@@ -2,6 +2,10 @@ model User {
     sentNotices Notification[]
     id                 String    @id @default(uuid(7)) @db.Uuid
     email              String?   @unique
+    recoveryEmailVerified Boolean @default(false) @map("recovery_email_verified")
+    sessionVersion     Int       @default(0) @map("session_version")
+    recoveryTokenHash  String?   @unique @map("recovery_token_hash")
+    recoveryExpiresAt  DateTime? @map("recovery_expires_at") @db.Timestamptz(6)
     phone              String?   @unique
     passwordHash       String    @map("password_hash")
     fullName           String    @map("full_name")
@@ -71,6 +75,7 @@ model UserRole {
 }
 
 model RefreshToken {
+    sessionVersion Int @default(0) @map("session_version")
     id        String    @id @default(uuid(7)) @db.Uuid
     userId    String    @map("user_id") @db.Uuid
     familyId  String    @map("family_id") @db.Uuid

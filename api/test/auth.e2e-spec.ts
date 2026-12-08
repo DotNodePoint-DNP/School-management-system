@@ -1,13 +1,15 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { ConfigService } from '@nestjs/config';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { sha256 } from '../src/common/utils/hash.js';
 import { hashPassword } from '../src/common/utils/password.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { MessagingService } from '../src/infra/messaging/messaging.service.js';
 
 const EMAIL = `e2e-auth-${Date.now()}@test.local`;
 const PASSWORD = 'correct-horse-battery';
@@ -137,5 +139,60 @@ describe('Auth (e2e)', () => {
     await request(app.getHttpServer()).post(`${API}/refresh`).set('Cookie', cookie).expect(401);
     await login(PASSWORD).expect(401);
     await login('another-long-password').expect(200);
+  });
+
+  it('verifies account ownership, resets once, and ends previous sessions', async () => {
+    const recoveryEmail = 'recovery-' + EMAIL;
+    const account = await prisma.user.create({
+      data: { fullName: 'Recovery Test', email: recoveryEmail, passwordHash: await hashPassword(PASSWORD) },
+    });
+    const recoveryLogin = (password: string) => request(app.getHttpServer()).post(`${API}/login`).send({ identifier: recoveryEmail, password });
+    const config = app.get(ConfigService);
+    config.set('RECOVERY_WEB_ORIGIN', 'https://portal.example.org');
+    config.set('EMAIL_PROVIDER', 'resend');
+    const send = vi.spyOn(app.get(MessagingService), 'sendEmail').mockResolvedValue({ ok: true });
+    const post = (action: string) => request(app.getHttpServer()).post(`${API}/recovery/${action}`);
+    const session = await recoveryLogin(PASSWORD).expect(200);
+    const auth = `Bearer ${session.body.data.accessToken}`;
+    const sendReset = (email: string) => post('forgot-password').send({ email }).expect(202);
+    try {
+      const unknown = await sendReset('unknown@example.org');
+      expect((await sendReset(recoveryEmail)).body.data).toEqual(unknown.body.data);
+      expect(send).not.toHaveBeenCalled();
+      await post('send-verification').expect(401);
+      await post('send-verification').set('Authorization', auth).expect(200);
+      const code = send.mock.calls[0]![2].slice(-24);
+      await post('verify-email').set('Authorization', auth).send({ code: '0'.repeat(24) }).expect(400);
+      await post('verify-email').set('Authorization', auth).send({ code }).expect(200);
+      await post('verify-email').set('Authorization', auth).send({ code }).expect(400);
+      expect((await sendReset(recoveryEmail)).body.data).toEqual(unknown.body.data);
+      await sendReset(recoveryEmail);
+      expect(send).toHaveBeenCalledTimes(2);
+      const link = new URL(send.mock.calls[1]![2].split('\n')[1]!);
+      expect(link.origin + link.pathname).toBe('https://portal.example.org/auth/reset-password');
+      const token = link.hash.slice(1);
+      await recoveryLogin(PASSWORD).expect(200);
+      const change = () => post('reset-password').send({ token, newPassword: 'my-recovered-password' });
+      await change().expect(200);
+      await change().expect(400);
+      expect(send).toHaveBeenCalledTimes(3);
+      await request(app.getHttpServer()).get(`${API}/me`).set('Authorization', auth).expect(401);
+      await request(app.getHttpServer()).post(`${API}/refresh`).set('Cookie', cookieFrom(session)).expect(401);
+      await recoveryLogin(PASSWORD).expect(401);
+      await recoveryLogin('my-recovered-password').expect(200);
+
+      await sendReset(recoveryEmail);
+      const expired = new URL(send.mock.calls[3]![2].split('\n')[1]!).hash.slice(1);
+      await prisma.user.update({ where: { id: account.id }, data: { recoveryExpiresAt: new Date(0) } });
+      await post('reset-password').send({ token: expired, newPassword: 'another-new-password' }).expect(400);
+      await sendReset(recoveryEmail);
+      const stale = new URL(send.mock.calls[4]![2].split('\n')[1]!).hash.slice(1);
+      const renamed = await prisma.user.update({ where: { id: account.id }, data: { email: 'new-' + recoveryEmail } });
+      expect(renamed.recoveryEmailVerified).toBe(false);
+      await post('reset-password').send({ token: stale, newPassword: 'another-new-password' }).expect(400);
+    } finally {
+      send.mockRestore();
+      await prisma.user.delete({ where: { id: account.id } });
+    }
   });
 });

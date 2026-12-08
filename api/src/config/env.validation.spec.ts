@@ -33,4 +33,13 @@ describe('validateEnv', () => {
     const { DATABASE_URL: _databaseUrl, ...invalidEnv } = validEnv;
     expect(() => validateEnv(invalidEnv)).toThrow('DATABASE_URL');
   });
+
+  it('requires a bare trusted portal origin for recovery links', () => {
+    expect(validateEnv({ ...validEnv, RECOVERY_WEB_ORIGIN: 'https://portal.example.org' }).RECOVERY_WEB_ORIGIN)
+      .toBe('https://portal.example.org');
+    expect(() => validateEnv({ ...validEnv, RECOVERY_WEB_ORIGIN: 'https://portal.example.org/path' }))
+      .toThrow('RECOVERY_WEB_ORIGIN');
+    expect(() => validateEnv({ ...validEnv, NODE_ENV: 'production', RECOVERY_WEB_ORIGIN: 'http://portal.example.org' }))
+      .toThrow('RECOVERY_WEB_ORIGIN');
+  });
 });

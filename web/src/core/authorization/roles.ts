@@ -8,6 +8,7 @@ export const roles = [
 export type Role = (typeof roles)[number];
 
 export interface ApiUser {
+  recoveryEmailVerified?: boolean;
   id: string;
   fullName: string;
   email: string | null;
@@ -61,6 +62,7 @@ export function currentUserFromApi(value: unknown): CurrentUser {
     fullName: user.fullName,
     displayName: user.fullName,
     email: user.email ?? null,
+    recoveryEmailVerified: user.recoveryEmailVerified === true,
     phone: user.phone ?? null,
     mustChangePassword: user.mustChangePassword,
     roles: user.roles,
@@ -108,6 +110,7 @@ export function isRole(value: string): value is Role {
 }
 
 export interface CurrentUser {
+  recoveryEmailVerified?: boolean;
   id: string;
   fullName: string;
   displayName: string;
