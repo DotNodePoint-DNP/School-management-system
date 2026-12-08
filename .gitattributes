@@ -1,0 +1,2 @@
+# Preserve the exact bytes recorded by Prisma for this applied migration.
+/api/src/prisma/migrations/20261123120000_website_cms/migration.sql -text whitespace=cr-at-eol

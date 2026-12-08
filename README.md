@@ -147,7 +147,7 @@ Enable the desired API environment settings and restart the API.
 |---|---|
 | `PAYMENT_NOTIFICATIONS=true` | Creates a private confirmation when a cashier records a payment or a QR claim is approved. The recipient is the identified paying guardian with access to a child on the receipt. |
 | `SCHOOL_ANNOUNCEMENTS=true` | Enables preview and send for staff with `notifications:send`. Everyone includes eligible parents and active teaching staff. |
-| `NOTIFICATION_EMAIL=true` | Queues emails for new messages and runs the delivery worker. Configure `EMAIL_PROVIDER=gateway`, `MESSAGING_GATEWAY_URL` and `MESSAGING_GATEWAY_TOKEN` first. |
+| `NOTIFICATION_EMAIL=true` | Queues emails for new messages and runs the delivery worker. For Resend, set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY` and `RESEND_FROM` (a sender on your verified domain). For a custom gateway, set `EMAIL_PROVIDER=gateway`, `MESSAGING_GATEWAY_URL` and `MESSAGING_GATEWAY_TOKEN`. |
 
 The gateway receives one email per delivery and a stable `Idempotency-Key` header. Configure it to deduplicate retries, including requests that time out after acceptance. Delivery history reports gateway acceptance. Verify mailbox arrival with a school-controlled address before sending broadly. Staff with `notifications:history` can review outcomes. Retrying failed deliveries requires both notification permissions.
 

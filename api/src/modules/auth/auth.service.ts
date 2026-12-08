@@ -64,6 +64,7 @@ export class AuthService {
           select: {
             id: true,
             passwordHash: true,
+            sessionVersion: true,
             isActive: true,
             credentialsExpireAt: true,
           },
@@ -108,14 +109,14 @@ export class AuthService {
       );
     }
 
-    const authUser = await this.loadAuthUser(user.id);
+    const authUser = await this.loadAuthUser(user.id, user.sessionVersion);
     if (!authUser) throw new UnauthorizedException('Invalid credentials ');
 
     await this.prisma.user.update({
       where: { id: user.id },
       data: { lastLoginAt: new Date() },
     });
-    const refresh = await this.createRefreshToken(user.id, randomUUID(), meta);
+    const refresh = await this.createRefreshToken(user.id, randomUUID(), meta, user.sessionVersion);
 
     await this.audit.record({
       actor: { id: authUser.id, fullName: authUser.fullName },
@@ -124,7 +125,7 @@ export class AuthService {
       entityId: authUser.id,
     });
 
-    return this.buildSession(authUser, refresh);
+    return this.buildSession(authUser, refresh, user.sessionVersion);
   }
 
   async refresh(
@@ -157,7 +158,7 @@ export class AuthService {
     }
     if (stored.expiresAt <= now) throw invalid();
 
-    const user = await this.loadAuthUser(stored.userId);
+    const user = await this.loadAuthUser(stored.userId, stored.sessionVersion);
     if (!user) {
       await this.revokeFamily(stored.familyId);
       throw invalid();
@@ -174,8 +175,9 @@ export class AuthService {
       user.id,
       stored.familyId,
       meta,
+      stored.sessionVersion,
     );
-    return this.buildSession(user, refresh);
+    return this.buildSession(user, refresh, stored.sessionVersion);
   }
 
   async logout(rawToken: string | undefined): Promise<void> {
@@ -202,7 +204,7 @@ export class AuthService {
     } catch {
       throw new UnauthorizedException('Invalid or expired token');
     }
-    const user = await this.loadAuthUser(payload.sub);
+    const user = await this.loadAuthUser(payload.sub, payload.version ?? 0);
     if (!user) throw new UnauthorizedException('Invalid or expired token');
     return user;
   }
@@ -225,17 +227,17 @@ export class AuthService {
     }
 
     const passwordHash = await hashPassword(dto.newPassword);
-    await this.prisma.$transaction([
-      this.prisma.user.update({
-        where: { id: userId },
-        data: { passwordHash, mustChangePassword: false , credentialsExpireAt: null},
-      }),
-      // Every device must sign in again with the new password.
-      this.prisma.refreshToken.updateMany({
+    await this.prisma.$transaction(async tx => {
+      const changed = await tx.user.updateMany({
+        where: { id: userId, isActive: true, passwordHash: user.passwordHash },
+        data: { passwordHash, mustChangePassword: false, credentialsExpireAt: null },
+      });
+      if (!changed.count) throw new BadRequestException('Your credentials have changed. Sign in again.');
+      await tx.refreshToken.updateMany({
         where: { userId, revokedAt: null },
         data: { revokedAt: new Date() },
-      }),
-    ]);
+      });
+    });
     // audit log for password change
     await this.audit.record({
       actor: { id: userId },
@@ -260,6 +262,7 @@ export class AuthService {
     userId: string,
     familyId: string,
     meta: RequestMeta,
+    sessionVersion: number,
   ): Promise<{ token: string; expiresAt: Date }> {
     const token = randomBytes(32).toString('base64url');
     const expiresAt = new Date(Date.now() + this.refreshTtlMs);
@@ -267,6 +270,7 @@ export class AuthService {
       data: {
         userId,
         familyId,
+        sessionVersion,
         tokenHash: sha256(token),
         expiresAt,
         userAgent: meta.userAgent,
@@ -279,8 +283,9 @@ export class AuthService {
   private async buildSession(
     user: AuthUser,
     refresh: { token: string; expiresAt: Date },
+    sessionVersion: number,
   ): Promise<IssuedSession> {
-    const payload: AccessTokenPayload = { sub: user.id };
+    const payload: AccessTokenPayload = { sub: user.id, version: sessionVersion };
     return {
       accessToken: await this.jwt.signAsync(payload),
       expiresIn: this.accessTtlSeconds,
@@ -290,13 +295,14 @@ export class AuthService {
     };
   }
 
-  private async loadAuthUser(userId: string): Promise<AuthUser | null> {
+  private async loadAuthUser(userId: string, sessionVersion: number): Promise<AuthUser | null> {
     const user = await this.prisma.user.findUnique({
-      where: { id: userId },
+      where: { id: userId, sessionVersion },
       select: {
         id: true,
         fullName: true,
         email: true,
+        recoveryEmailVerified: true,
         phone: true,
         isActive: true,
         mustChangePassword: true,
@@ -323,6 +329,7 @@ export class AuthService {
       id: user.id,
       fullName: user.fullName,
       email: user.email,
+      recoveryEmailVerified: user.recoveryEmailVerified,
       phone: user.phone,
       mustChangePassword: user.mustChangePassword,
       roles: user.roles.map((r) => r.role.name),

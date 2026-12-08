@@ -94,6 +94,33 @@ export async function changePassword(
   setApiAccessToken(null);
 }
 
+export function requestPasswordReset(email: string) {
+  return authRequest("/api/auth/recovery/forgot-password", {
+    method: "POST", body: JSON.stringify({ email }),
+  });
+}
+
+export async function verifyRecoveryEmail(code?: string) {
+  const action = code === undefined ? "send-verification" : "verify-email";
+  const submit = () => authRequest(`/api/auth/recovery/${action}`, {
+    method: "POST", body: JSON.stringify(code === undefined ? {} : { code }),
+  });
+  try {
+    return await submit();
+  } catch (error) {
+    if (!(error instanceof ApiClientError) || error.status !== 401) throw error;
+    await refreshSession();
+    return submit();
+  }
+}
+
+export async function resetPassword(token: string, newPassword: string) {
+  await authRequest("/api/auth/recovery/reset-password", {
+    method: "POST", body: JSON.stringify({ token, newPassword }),
+  });
+  setApiAccessToken(null);
+}
+
 export async function signOut(): Promise<void> {
   try {
     await authRequest<{ loggedOut: true }>("/api/auth/logout", {

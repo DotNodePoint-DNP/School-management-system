@@ -1,5 +1,6 @@
 import { Type, plainToInstance } from 'class-transformer';
 import {
+  IsEmail,
   IsEnum,
   IsIn,
   IsInt,
@@ -38,6 +39,10 @@ class EnvVars {
   @IsNotEmpty()
   CORS_ORIGINS!: string;
 
+  @ValidateIf((o: EnvVars) => o.RECOVERY_WEB_ORIGIN !== undefined)
+  @IsUrl({ protocols: ['https', 'http'], require_protocol: true, require_tld: false })
+  RECOVERY_WEB_ORIGIN?: string;
+
   @IsString()
   @MinLength(32)
   JWT_ACCESS_SECRET!: string;
@@ -56,8 +61,17 @@ class EnvVars {
   @IsIn(['console', 'disabled', 'gateway'])
   SMS_PROVIDER: string = 'disabled';
 
-  @IsIn(['console', 'disabled', 'gateway'])
+  @IsIn(['console', 'disabled', 'gateway', 'resend'])
   EMAIL_PROVIDER: string = 'disabled';
+
+  @ValidateIf((o: EnvVars) => o.EMAIL_PROVIDER === 'resend')
+  @IsString()
+  @IsNotEmpty()
+  RESEND_API_KEY?: string;
+
+  @ValidateIf((o: EnvVars) => o.EMAIL_PROVIDER === 'resend')
+  @IsEmail({ allow_display_name: true })
+  RESEND_FROM?: string;
 
   @IsIn(['true', 'false'])
   PAYMENT_NOTIFICATIONS = 'false';
@@ -116,6 +130,13 @@ export function validateEnv(config: Record<string, unknown>): EnvVars {
     throw new Error(`Invalid environment configuration\n${details.join('\n')}`);
   }
   if (
+    validated.RECOVERY_WEB_ORIGIN &&
+    (new URL(validated.RECOVERY_WEB_ORIGIN).origin !== validated.RECOVERY_WEB_ORIGIN.replace(/\/$/, '') ||
+      (validated.NODE_ENV === NodeEnv.Production && !validated.RECOVERY_WEB_ORIGIN.startsWith('https://')))
+  ) {
+    throw new Error('RECOVERY_WEB_ORIGIN must be the portal origin and use HTTPS in production');
+  }
+  if (
     validated.NODE_ENV === NodeEnv.Production &&
     (validated.SMS_PROVIDER === 'console' ||
       validated.EMAIL_PROVIDER === 'console')
@@ -130,8 +151,8 @@ export function validateEnv(config: Record<string, unknown>): EnvVars {
   ) {
     throw new Error('STORAGE_DRIVER must be "r2" in production');
   }
-  if (validated.NOTIFICATION_EMAIL === 'true' && validated.EMAIL_PROVIDER !== 'gateway') {
-    throw new Error('NOTIFICATION_EMAIL requires EMAIL_PROVIDER=gateway');
+  if (validated.NOTIFICATION_EMAIL === 'true' && !['gateway', 'resend'].includes(validated.EMAIL_PROVIDER)) {
+    throw new Error('NOTIFICATION_EMAIL requires EMAIL_PROVIDER=gateway or resend');
   }
   return validated;
 }
