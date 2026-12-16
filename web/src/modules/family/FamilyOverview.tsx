@@ -6,7 +6,6 @@ import {
   BookOpen,
   Wallet,
   CalendarDays,
-  UserRound,
 } from "lucide-react";
 import {
   Failure,
@@ -31,13 +30,6 @@ export function FamilyOverview() {
             <p className="mt-1 text-muted">{home.data.guardian.name}</p>
           )}
         </div>
-        <Link
-          href={familyPath + "/account"}
-          className={buttonClass + " inline-flex items-center gap-2"}
-        >
-          <UserRound size={16} aria-hidden />
-          My account
-        </Link>
       </header>
       <Failure error={home.error} retry={() => void home.refetch()} />
       {home.isPending && <p role="status">Loading your family dashboard…</p>}
@@ -91,7 +83,15 @@ export function FamilyOverview() {
                         .join(" · ")}
                     </p>
                   </header>
-                  <dl className="grid grid-cols-2 gap-3 rounded-lg bg-background p-3 text-sm">
+                  <dl className="grid gap-3 rounded-lg bg-background p-3 text-sm sm:grid-cols-3">
+                    <div>
+                      <dt className="text-muted">Attendance · last 30 days</dt>
+                      <dd className="mt-1 font-semibold">
+                        {c.attendance?.percentage != null
+                          ? c.attendance.percentage + "%"
+                          : "No attendance recorded"}
+                      </dd>
+                    </div>
                     <div>
                       <dt className="text-muted">Outstanding fees</dt>
                       <dd className="mt-1 font-semibold">

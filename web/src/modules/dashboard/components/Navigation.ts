@@ -263,7 +263,7 @@ const NAV_MODULES: NavModule[] = [
     sections: [
       { slug: "children", label: "Children", permissions: ["portal:access"] },
       { slug: "balance", label: "Family balance", permissions: ["portal:access"] },
-      { slug: "account", label: "Account", permissions: ["portal:access"] },
+      { slug: "account", label: "Family account", permissions: ["portal:access"] },
     ],
   },
   {
@@ -276,6 +276,7 @@ const NAV_MODULES: NavModule[] = [
         label: "School profile",
         permissions: ["school:manage"],
       },
+      { slug: "system-status", label: "System status", permissions: ["school:manage"] },
       {
         slug: "website",
         label: "Website CMS",
@@ -326,20 +327,20 @@ const aliases = new Map([
 export function matchDashboardPath(modules: NavModule[], pathname: string) {
   const path = pathname.replace(/\/+$/, "");
   const target = aliases.get(path) ?? path;
-  for (const module of modules) {
-    if (moduleHref(module) === path) return { module };
-    for (const section of module.sections) {
-      const href = sectionHref(module, section);
-      if (target === href) return { module, section };
+  for (const navModule of modules) {
+    if (moduleHref(navModule) === path) return { module: navModule };
+    for (const section of navModule.sections) {
+      const href = sectionHref(navModule, section);
+      if (target === href) return { module: navModule, section };
       if (section.hasDetail && path.startsWith(href + "/") &&
-          !path.slice(href.length + 1).includes("/")) return { module, section };
+          !path.slice(href.length + 1).includes("/")) return { module: navModule, section };
     }
   }
   // Retired directory root and bookmarks to a module whose sections moved.
   if (path === "/dashboard/student-info" || path === "/dashboard/settings") {
-    for (const module of modules) {
-      const section = module.sections.find(s => sectionHref(module, s).startsWith(path + "/"));
-      if (section) return { module, section };
+    for (const navModule of modules) {
+      const section = navModule.sections.find(s => sectionHref(navModule, s).startsWith(path + "/"));
+      if (section) return { module: navModule, section };
     }
   }
 }

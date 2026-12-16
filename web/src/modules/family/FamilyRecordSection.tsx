@@ -165,7 +165,7 @@ export function FamilyRecordSection({
           ← Family dashboard
         </Link>
         <h1 className="text-3xl font-semibold">
-          {section === "balance" ? "Family balance" : "My account"}
+          {section === "balance" ? "Family balance" : "Family account"}
         </h1>
       </header>
       {section === "balance" ? <Balance /> : <Account />}

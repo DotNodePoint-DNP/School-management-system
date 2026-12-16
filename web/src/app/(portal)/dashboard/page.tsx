@@ -1,6 +1,6 @@
 // src/app/dashboard/page.tsx
 import { FamilyOverview } from "@/modules/family/FamilyOverview";
-import { AccountStatus } from "@/modules/dashboard/components/AccountStatus";
+import { DashboardOverview } from "@/modules/dashboard/components/DashboardOverview";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/core/session/server";
@@ -32,15 +32,17 @@ export default async function DashboardPage() {
   if (!user) redirect("/auth");
 
   const modules = modulesForPermissions(user.permissions);
-  if (modules.length === 1 && modules[0].slug === "family") return <><FamilyOverview/><AccountStatus/></>;
+  if (modules.length === 1 && modules[0].slug === "family") return <FamilyOverview />;
 
   return (
     <>
       <PageHeader
         title="Overview"
-        description={modules.length ? "Select a module to open your workspace." : "Your account has no dashboard modules assigned. Contact your school administrator for access."}
+        description={modules.length ? undefined : "Your account has no dashboard modules assigned. Contact your school administrator for access."}
       />
 
+      <DashboardOverview userId={user.id} roles={user.roles} permissions={user.permissions} />
+      {modules.length > 0 && <h2 className="mb-3 text-lg font-semibold text-ink">Modules</h2>}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(min(14rem,100%),1fr))] gap-4">
         {modules.map((module) => {
           const Icon = ICONS[module.icon];
@@ -70,7 +72,6 @@ export default async function DashboardPage() {
           );
         })}
       </div>
-      <AccountStatus/>
     </>
   );
 }

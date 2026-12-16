@@ -82,6 +82,7 @@ export function DashboardShell({
         setDrawerOpen(false);
       }}
       user={user}
+      onAccountPage={pathname === "/me"}
     />
   );
 
@@ -140,6 +141,7 @@ function SidebarContent({
   expandedModule,
   onToggle,
   onDashboardClick,
+  onAccountPage,
   user,
 }: {
   modules: NavModule[];
@@ -148,6 +150,7 @@ function SidebarContent({
   expandedModule?: string;
   onToggle: (slug: string) => void;
   onDashboardClick: () => void;
+  onAccountPage: boolean;
   user: ShellUser;
 }) {
   return (
@@ -194,7 +197,8 @@ function SidebarContent({
       </nav>
 
       {/* Footer User Profile Summary in Sidebar */}
-      <div className="flex items-center gap-3 border-t border-line px-5 py-3.5 bg-panel">
+      <Link href="/me" onNavigate={onDashboardClick} aria-current={onAccountPage ? "page" : undefined}
+        className="flex items-center gap-3 border-t border-line bg-panel px-5 py-3.5 hover:bg-line/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal">
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-mint text-xs font-bold text-navy dark:bg-mint/20 dark:text-teal">
           {user.displayName.slice(0, 2).toUpperCase()}
         </span>
@@ -203,8 +207,10 @@ function SidebarContent({
             {user.displayName}
           </p>
           <p className="truncate text-xs font-medium text-muted">{user.roleLabel}</p>
+          <p className="mt-1 text-xs font-semibold text-teal">My account</p>
         </div>
-      </div>
+        <ChevronRight aria-hidden="true" className="ml-auto size-4 shrink-0 text-muted" />
+      </Link>
     </>
   );
 }
