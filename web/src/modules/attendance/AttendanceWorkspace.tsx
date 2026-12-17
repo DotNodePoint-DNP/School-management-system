@@ -5,7 +5,8 @@ import {
   CalendarDays,
   FileClock,
   ListChecks,
-  Users,
+  ChartColumn,
+  History,
 } from "lucide-react";
 import { AttendanceHeader } from "./components/shared";
 
@@ -23,7 +24,7 @@ const WORKSPACES = [
     title: "Attendance reports",
     description:
       "Explore section totals, individual histories and attendance trends.",
-    icon: Users,
+    icon: ChartColumn,
   },
   {
     href: "/dashboard/attendance/pending",
@@ -37,7 +38,7 @@ const WORKSPACES = [
     title: "Correction history",
     description:
       "Review recorded changes, reasons and the user who made each correction.",
-    icon: FileClock,
+    icon: History,
   },
   {
     href: "/dashboard/attendance/calendar",
@@ -65,7 +66,7 @@ export default function AttendanceWorkspace({ permissions }: { permissions: stri
             key={href}
           >
             <span className="grid h-10 w-10 place-items-center rounded-lg bg-mint text-teal">
-              <Icon className="h-5 w-5" />
+              <Icon aria-hidden="true" className="h-5 w-5" />
             </span>
             <h2 className="mt-4 flex items-center justify-between font-semibold">
               {title}

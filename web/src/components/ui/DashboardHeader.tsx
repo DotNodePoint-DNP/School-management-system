@@ -5,7 +5,6 @@ import React, { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  ShieldCheck,
   ChevronDown,
   LogOut,
   Bell,
@@ -31,6 +30,7 @@ export default function DashboardHeader({ user }: { user?: HeaderUser }) {
   const signOut = useAuthStore((state) => state.signOut);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const profileButton = useRef<HTMLButtonElement>(null);
 
   // Fallback defaults if user is loading or partially provided
   const currentUser = {
@@ -68,20 +68,19 @@ export default function DashboardHeader({ user }: { user?: HeaderUser }) {
   return (
     <header className="sticky top-0 z-40 flex h-16 w-full shrink-0 items-center justify-between border-b border-line bg-panel/90 px-3 sm:px-6 backdrop-blur-md transition-colors">
       {/* App Branding Context */}
-      <div className="flex items-center gap-3">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-navy text-panel shadow-xs">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-navy text-white">
            <Building2 className="h-4 w-4" />
         </div>
         <div>
-          <h1 className="text-sm font-bold tracking-tight text-ink">
+          <p className="text-sm font-bold leading-tight tracking-tight text-ink">
             School Management System
-          </h1>
-          <p className="text-[11px] font-medium text-muted">Enterprise Console</p>
+          </p>
         </div>
       </div>
 
       {/* Control Actions & User Utilities */}
-      <div className="flex items-center gap-3">
+      <div className="ml-2 flex shrink-0 items-center gap-1 sm:gap-3">
         <Link
           href="/dashboard/notifications"
           aria-label={`Notifications${unread.data?.count ? ", " + unread.data.count + " unread" : ""}`}
@@ -92,18 +91,25 @@ export default function DashboardHeader({ user }: { user?: HeaderUser }) {
           {!!unread.data?.count && <span className="absolute -right-1 -top-1 rounded-full bg-navy px-1 text-[10px] text-white">{Math.min(unread.data.count,99)}{unread.data.count>99 && "+"}</span>}
         </Link>
 
-        <div className="flex items-center border-l border-line pl-3">
+        <div className="flex items-center sm:border-l sm:border-line sm:pl-3">
           <ThemeToggle />
         </div>
 
         {/* User Profile Dropdown */}
-        <div className="relative border-l border-line pl-3" ref={dropdownRef}>
+        <div className="relative sm:border-l sm:border-line sm:pl-3" ref={dropdownRef}
+          onKeyDown={event => {
+            if (event.key === "Escape" && isProfileOpen) {
+              setIsProfileOpen(false);
+              profileButton.current?.focus();
+            }
+          }}>
           <button
             type="button"
             onClick={() => setIsProfileOpen((prev) => !prev)}
-            className="group flex items-center gap-2.5 rounded-lg border border-transparent p-1 transition hover:border-line hover:bg-background focus:outline-hidden"
+            aria-label={`Account menu for ${currentUser.displayName}`}
+            ref={profileButton}
+            className="group flex items-center gap-1 rounded-lg border border-transparent p-1 transition hover:border-line hover:bg-background sm:gap-2.5"
             aria-expanded={isProfileOpen}
-            aria-haspopup="true"
           >
             <div className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-line bg-mint font-bold text-navy shadow-2xs dark:bg-mint/20 dark:text-teal">
               {currentUser.avatarUrl ? (
@@ -144,9 +150,6 @@ export default function DashboardHeader({ user }: { user?: HeaderUser }) {
                 <p className="truncate text-[11px] text-muted">
                   {currentUser.email}
                 </p>
-                <div className="mt-2 flex items-center gap-1 text-[10px] font-semibold text-teal">
-                  <ShieldCheck className="h-3 w-3" /> Authenticated Session
-                </div>
               </div>
 
               <div className="py-1">

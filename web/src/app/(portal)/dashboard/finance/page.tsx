@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireDashboardPage } from "@/core/session/server";
 import { financeSections } from "@/modules/finance/sections";
+import { navigationIcons } from "@/modules/dashboard/components/navigation-icons";
 
 const groups = [
   {
@@ -46,21 +47,25 @@ export default async function Page() {
             <section key={group.name}>
               <h2 className="mb-3 text-lg font-semibold">{group.name}</h2>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {entries.map((s) => (
-                  <Link
-                    key={s.slug}
-                    href={"/dashboard/finance/" + s.slug}
-                    className="group rounded-xl border border-line bg-panel p-5 hover:border-ink focus-visible:outline-2"
-                  >
-                    <span className="flex justify-between font-semibold">
-                      {s.label}
-                      <span aria-hidden="true">→</span>
-                    </span>
-                    <p className="mt-2 text-sm text-muted">
-                      {descriptions[s.slug]}
-                    </p>
-                  </Link>
-                ))}
+                {entries.map((s) => {
+                  const Icon = navigationIcons[s.icon];
+                  return (
+                    <Link
+                      key={s.slug}
+                      href={"/dashboard/finance/" + s.slug}
+                      className="group rounded-xl border border-line bg-panel p-5 hover:border-ink focus-visible:outline-2"
+                    >
+                      <span className="flex items-center gap-3 font-semibold">
+                        <Icon aria-hidden="true" className="size-5 shrink-0 text-teal" strokeWidth={1.8} />
+                        {s.label}
+                        <span aria-hidden="true" className="ml-auto text-muted">→</span>
+                      </span>
+                      <p className="mt-2 text-sm text-muted">
+                        {descriptions[s.slug]}
+                      </p>
+                    </Link>
+                  );
+                })}
               </div>
             </section>
           )

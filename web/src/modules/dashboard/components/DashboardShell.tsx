@@ -3,44 +3,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
-import {
-  Book,
-  ChevronRight,
-  Menu,
-  Settings,
-  Users,
-  Wallet,
-  X,
-  UserCog,
-  CalendarFold,
-  UserShield,
-  type LucideIcon,
-} from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronRight, LayoutGrid, Menu, X } from "lucide-react";
+import { navigationIcons } from "./navigation-icons";
 import {
   DASHBOARD_HREF,
   matchDashboardPath,
   sectionHref,
-  type IconName,
   type NavModule,
 } from "@/modules/dashboard/components/Navigation";
 
-const ICONS: Record<IconName, LucideIcon> = {
-  users: Users,
-  userCog: UserCog,
-  calandarFold: CalendarFold,
-  book: Book,
-  wallet: Wallet,
-  settings: Settings,
-  UserShield: UserShield,
-};
-
 type ShellUser = { displayName: string; roleLabel: string };
 
-/* Replaced hardcoded hover/focus backgrounds with theme-aware tokens */
 const row =
-  "flex h-12 w-full min-w-0 items-center gap-3 px-5 text-[15px] outline-none transition-colors " +
-  "focus-visible:bg-line focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal/50";
+  "flex w-full min-w-0 items-center rounded-lg outline-none transition-colors " +
+  "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal";
 
 export function DashboardShell({
   modules,
@@ -53,6 +30,7 @@ export function DashboardShell({
 }) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawerRef = useRef<HTMLDialogElement>(null);
 
   const match = matchDashboardPath(modules, pathname);
   const [expandedModule, setExpandedModule] = useState(match?.module.slug);
@@ -64,10 +42,16 @@ export function DashboardShell({
     setDrawerOpen(false);
   }
   useEffect(() => {
-    if (!drawerOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDrawerOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const drawer = drawerRef.current;
+    if (!drawerOpen || !drawer) return;
+    drawer.showModal();
+    const desktop = window.matchMedia("(min-width: 48rem)");
+    const closeOnDesktop = () => { if (desktop.matches) setDrawerOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => {
+      desktop.removeEventListener("change", closeOnDesktop);
+      drawer.close();
+    };
   }, [drawerOpen]);
 
   const sidebar = (
@@ -95,10 +79,12 @@ export function DashboardShell({
 
       {/* Mobile drawer with backdrop */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <dialog ref={drawerRef} aria-label="Dashboard navigation" onCancel={() => setDrawerOpen(false)}
+          className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent text-ink backdrop:bg-ink/40 backdrop:backdrop-blur-xs">
           <button
             aria-label="Close menu"
-            className="absolute inset-0 bg-ink/40 backdrop-blur-xs"
+            tabIndex={-1}
+            className="absolute inset-0"
             onClick={() => setDrawerOpen(false)}
           />
           <aside className="relative flex h-full w-72 max-w-[85%] flex-col border-r border-line bg-panel shadow-xl">
@@ -111,24 +97,27 @@ export function DashboardShell({
             </button>
             {sidebar}
           </aside>
-        </div>
+        </dialog>
       )}
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="sticky top-0 z-30 flex items-center md:hidden border-b border-line bg-panel/90 backdrop-blur-md">
-          <div className="flex h-16 items-center px-3 md:hidden">
+          <div className="flex min-h-11 items-center gap-2 px-2 text-sm font-semibold text-ink md:hidden">
             <button
               aria-label="Open menu"
+              aria-haspopup="dialog"
+              aria-expanded={drawerOpen}
               onClick={() => setDrawerOpen(true)}
               className="rounded-md p-2 text-muted hover:bg-line hover:text-ink"
             >
               <Menu className="size-5" />
             </button>
+            <span>{match?.section?.label ?? match?.module.label ?? (pathname === "/me" ? "My account" : "Dashboard")}</span>
           </div>
         </div>
 
-        <main className="min-w-0 flex-1 overflow-y-auto p-3 sm:p-5 md:p-8">{children}</main>
+        <main id="workspace-content" tabIndex={-1} className="dashboard-workspace min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   );
@@ -157,13 +146,14 @@ function SidebarContent({
     <>
       {/* Header section in sidebar */}
       <div className="flex h-16 shrink-0 items-center border-b border-line px-2">
-        <Link href={DASHBOARD_HREF} onNavigate={onDashboardClick} className={row + " font-semibold text-ink"}>
+        <Link href={DASHBOARD_HREF} onNavigate={onDashboardClick} className={row + " min-h-11 gap-3 px-3 text-base font-bold text-ink hover:bg-background"}>
+          <LayoutGrid aria-hidden="true" className="size-5 text-teal" />
           Dashboard
         </Link>
       </div>
-      <nav aria-label="Modules" className="flex-1 overflow-y-auto py-2">
+      <nav aria-label="Modules" className="flex-1 space-y-1 overflow-y-auto px-2 py-3">
         {modules.map((module) => {
-          const Icon = ICONS[module.icon];
+          const Icon = navigationIcons[module.icon];
           const current = module.slug === activeModule?.slug;
           const expanded = module.slug === expandedModule;
           return (
@@ -171,20 +161,24 @@ function SidebarContent({
               <button type="button"
                 aria-expanded={expanded}
                 onClick={() => onToggle(module.slug)}
-                className={row + " text-left" + (current ? " bg-mint font-semibold text-ink" : " text-muted hover:bg-line/50 hover:text-ink")}>
-                <Icon className="size-[18px] shrink-0" strokeWidth={1.75} />
-                <span className="min-w-0 flex-1 truncate">{module.label}</span>
-                <ChevronRight aria-hidden="true" className={expanded ? "size-4 rotate-90" : "size-4"} />
+                className={row + " min-h-11 gap-3 px-3 py-1.5 text-left text-ink" + (current ? " bg-mint" : " hover:bg-background")}>
+                <span className={"grid size-8 shrink-0 place-items-center rounded-lg " + (current ? "bg-panel text-teal" : "bg-background text-ink")}>
+                  <Icon aria-hidden="true" className="size-[18px]" strokeWidth={1.8} />
+                </span>
+                <span className="min-w-0 flex-1 text-[15px] font-bold leading-5">{module.label}</span>
+                <ChevronRight aria-hidden="true" className={"size-3.5 shrink-0 text-muted motion-safe:transition-transform" + (expanded ? " rotate-90" : "")} />
               </button>
               {expanded && (
-                <ul aria-label={module.label + " sections"} className="ml-7 border-l border-line py-1">
+                <ul aria-label={module.label + " sections"} className="my-1 ml-7 space-y-0.5 border-l border-line pl-2">
                   {module.sections.map((section) => {
                     const selected = current && activeSection === section.slug;
+                    const SectionIcon = navigationIcons[section.icon];
                     return (
                       <li key={section.slug}>
                         <Link href={sectionHref(module, section)} aria-current={selected ? "page" : undefined}
-                          className={row + (selected ? " font-semibold text-teal" : " text-muted hover:bg-line/50 hover:text-ink")}>
-                          <span className="truncate">{section.label}</span>
+                          className={row + " min-h-10 gap-2.5 px-2.5 py-2 text-[13px] leading-[1.15rem]" + (selected ? " bg-mint font-semibold text-ink" : " font-medium text-ink/80 hover:bg-background hover:text-ink")}>
+                          <SectionIcon aria-hidden="true" className={"size-4 shrink-0 " + (selected ? "text-teal" : "text-muted")} strokeWidth={1.65} />
+                          <span className="min-w-0">{section.label}</span>
                         </Link>
                       </li>
                     );

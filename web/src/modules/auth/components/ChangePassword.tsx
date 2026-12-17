@@ -51,28 +51,28 @@ export function ChangePassword() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-[#f4f0e8] px-[7vw] text-[#183d3b] max-[700px]:px-[22px]">
+    <main className="flex min-h-dvh flex-col bg-background px-[7vw] text-ink max-[700px]:px-[22px]">
       <div className="py-8">
-        <Link className="text-[#183d3b] no-underline" href="/">
+        <Link className="text-ink no-underline" href="/">
           Pathivara Academy
         </Link>
       </div>
-      <section className="mx-auto my-auto w-full max-w-[480px] rounded border border-[#dfe0d5] bg-[#fffdf8] p-10 shadow-[0_15px_40px_rgba(24,61,59,.06)] max-[700px]:p-[30px_24px]">
-        <p className="text-[9px] font-semibold uppercase tracking-[.15em] text-[#b27b3d]">
+      <section className="mx-auto my-auto w-full max-w-[480px] rounded-2xl border border-line bg-panel p-10 shadow-[0_15px_40px_rgba(24,61,59,.06)] max-[700px]:p-[30px_24px]">
+        <p className="text-sm font-semibold uppercase tracking-[.15em] text-teal">
           Secure your account
         </p>
-        <h1 className="mt-4 font-[400_32px_Georgia,serif]">
+        <h1 className="mt-4 text-2xl font-bold tracking-tight">
           Change your password
         </h1>
-        <p className="text-sm leading-relaxed text-[#70817c]">
+        <p className="text-sm leading-relaxed text-muted">
           Enter your current password and choose a new one.
         </p>
         <form className="mt-7 grid gap-4" onSubmit={handleSubmit}>
-          <label className="grid gap-2 text-xs font-semibold">
+          <label className="grid gap-2 text-sm font-semibold">
             Current password
             <input
               autoComplete="current-password"
-              className="rounded border border-[#dfe2d8] bg-[#f8f7f0] p-3 text-sm"
+              className="rounded-lg border border-muted/50 bg-panel p-3 text-base font-normal focus:border-teal"
               maxLength={128}
               onChange={(event) => setCurrentPassword(event.target.value)}
               required
@@ -80,11 +80,11 @@ export function ChangePassword() {
               value={currentPassword}
             />
           </label>
-          <label className="grid gap-2 text-xs font-semibold">
+          <label className="grid gap-2 text-sm font-semibold">
             New password
             <input
               autoComplete="new-password"
-              className="rounded border border-[#dfe2d8] bg-[#f8f7f0] p-3 text-sm"
+              className="rounded-lg border border-muted/50 bg-panel p-3 text-base font-normal focus:border-teal"
               maxLength={128}
               minLength={10}
               onChange={(event) => setNewPassword(event.target.value)}
@@ -93,11 +93,11 @@ export function ChangePassword() {
               value={newPassword}
             />
           </label>
-          <label className="grid gap-2 text-xs font-semibold">
+          <label className="grid gap-2 text-sm font-semibold">
             Confirm new password
             <input
               autoComplete="new-password"
-              className="rounded border border-[#dfe2d8] bg-[#f8f7f0] p-3 text-sm"
+              className="rounded-lg border border-muted/50 bg-panel p-3 text-base font-normal focus:border-teal"
               maxLength={128}
               onChange={(event) => setConfirmation(event.target.value)}
               required
@@ -106,12 +106,12 @@ export function ChangePassword() {
             />
           </label>
           {error && (
-            <p className="m-0 text-sm text-[#b45e4f]" role="alert">
+            <p className="m-0 text-sm text-coral" role="alert">
               {error}
             </p>
           )}
           <button
-            className="mt-2 rounded border-0 bg-[#183d3b] p-3 text-sm font-semibold text-[#f7f0e4] disabled:cursor-wait disabled:opacity-65"
+            className="mt-2 rounded border-0 bg-navy p-3 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-65"
             disabled={isSubmitting}
             type="submit"
           >

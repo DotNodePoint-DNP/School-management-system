@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Users, CalendarCheck, Wallet, BookOpen } from "lucide-react";
+import { LayoutGrid, GraduationCap, CalendarCheck, Landmark, House } from "lucide-react";
 import { matchDashboardPath, moduleHref, modulesForPermissions } from "@/modules/dashboard/components/Navigation";
 
 const shortcuts = [
-  { href: "/dashboard", label: "Home", icon: Home },
-  { href: "/dashboard/Admission-Enrollment", label: "Students", icon: Users },
+  { href: "/dashboard", label: "Home", icon: LayoutGrid },
+  { href: "/dashboard/Admission-Enrollment", label: "Students", icon: GraduationCap },
   { href: "/dashboard/attendance", label: "Attendance", icon: CalendarCheck },
-  { href: "/dashboard/finance", label: "Finance", icon: Wallet },
-  { href: "/dashboard/family", label: "Family", icon: BookOpen },
+  { href: "/dashboard/finance", label: "Finance", icon: Landmark },
+  { href: "/dashboard/family", label: "Family", icon: House },
 ];
 
 export function QuickAccessBar({ permissions }: { permissions: string[] }) {

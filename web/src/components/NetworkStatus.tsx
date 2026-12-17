@@ -39,7 +39,7 @@ export function NetworkStatus() {
       <span aria-hidden="true">{isOnline ? "✓" : "!"}</span>
       {isOnline
         ? "Connection restored"
-        : "You are offline. Changes will sync when you reconnect."}
+        : "You’re offline. Reconnect and check that your changes were saved."}
     </div>
   );
 }

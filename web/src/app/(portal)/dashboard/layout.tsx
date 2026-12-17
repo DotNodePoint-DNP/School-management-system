@@ -18,6 +18,7 @@ export default async function PortalLayout({
   return (
     <QueryProvider key={user.id}>
       <div className="flex h-dvh min-w-0 flex-col">
+        <a href="#workspace-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-lg focus:bg-panel focus:px-4 focus:py-2 focus:text-ink">Skip to workspace</a>
         <AuthSessionBootstrap user={user} />
         <DashboardHeader user={{ displayName: user.displayName, roleLabel: roleLabel(user), email: user.email ?? "" }} />
         <DashboardFrame user={user}>{children}</DashboardFrame>
