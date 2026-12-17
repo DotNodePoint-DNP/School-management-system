@@ -15,6 +15,8 @@ it("keeps permitted modules visible while showing the active module's sections",
     </DashboardShell>,
   );
   expect(html).toContain("Academics");
+  expect(html).toContain('href="/me"');
+  expect(html).toContain("My account");
   expect(html).toContain("Family Portal");
   expect(html).toContain("Academic years");
   expect(html).toContain('aria-current="page"');

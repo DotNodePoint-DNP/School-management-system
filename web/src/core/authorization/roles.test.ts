@@ -91,6 +91,7 @@ describe("backend role and permission mapping", () => {
     ["academic-years:read", "/dashboard/settings/academic-year", "Academics"],
     ["exams:read", "/dashboard/settings/grading-scale", "Exams & Results"],
     ["audit-logs:read", "/dashboard/settings/audit-log", "Administration"],
+    ["school:manage", "/dashboard/settings/system-status", "Administration"],
   ])("resolves %s to its sidebar group and protects deep links", (grant, path, group) => {
     expect(matchDashboardPath(modulesForPermissions([grant]), path)?.module.label).toBe(group);
     expect(hasDashboardAccess(path, [grant])).toBe(true);
