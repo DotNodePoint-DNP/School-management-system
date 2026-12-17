@@ -7,12 +7,12 @@
 .school-content-card {
   display: block;
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: 12px;
   background: #fffef9;
   overflow: hidden;
   height: 100%;
 }
-.school-content-card:hover {
+.school-content-card:hover, .school-content-card:focus-visible {
   border-color: var(--forest);
 }
 .school-content-card > div {
@@ -69,6 +69,9 @@
 }
 .site-filters a {
   padding: 0.4rem 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   border: 1px solid var(--border);
   border-radius: 4px;
 }
@@ -109,6 +112,11 @@
 }
 .public-form small {
   font-weight: 400;
+  color: #48634f;
+}
+.public-form :is(input, textarea):focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 2px;
 }
 .public-form .choice {
   display: inline-flex;
@@ -121,6 +129,9 @@
 }
 .public-form [role="alert"] {
   color: #943521;
+  border-left: 3px solid currentColor;
+  padding: .6rem .85rem;
+  background: #fff3ed;
 }
 .contact-layout {
   display: grid;

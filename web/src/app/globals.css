@@ -5,14 +5,15 @@
   --background: #f5f7f8;
   --foreground: #17252d;
   --ink: #17252d;
-  --muted: #6d7d84;
+  --muted: #516770;
   --line: #dfe7e8;
   --panel: #ffffff;
   --navy: #183944;
-  --teal: #168b81;
+  --teal: #096d63;
+  --soft: #eef3f3;
   --mint: #dff3ed;
   --amber: #f3b95f;
-  --coral: #db7769;
+  --coral: #ac493f;
 }
 
 /* Dark mode overrides */
@@ -25,6 +26,7 @@
   --panel: #17252d;
   --navy: #1e4755;
   --teal: #21a89c;
+  --soft: #203038;
   --mint: #1a3c37;
   --amber: #f5c475;
   --coral: #e2887c;
@@ -40,6 +42,7 @@
   --color-navy: var(--navy);
   --color-teal: var(--teal);
   --color-mint: var(--mint);
+  --color-soft: var(--soft);
   --color-amber: var(--amber);
   --color-coral: var(--coral);
 }
@@ -50,25 +53,47 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-button,
-input {
-  font: inherit;
+@layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: 2px;
+  }
+  button:enabled, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
 }
 
-button {
-  cursor: pointer;
+@media screen {
+  .dashboard-workspace {
+    scrollbar-gutter: stable;
+    scroll-padding-block: 1rem;
+  }
+  .dashboard-workspace :where([role="dialog"][aria-modal="true"]) {
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .dark .bg-teal.text-white {
+    background-color: #106e65;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body { transition: none; }
+  .route-loading-mark, .dashboard-loading .loading-block { animation: none; }
 }
 
 .network-status {
   position: fixed;
   z-index: 50;
   left: 50%;
-  bottom: 20px;
+  bottom: calc(4rem + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   border-radius: 7px;
   padding: 11px 15px;
   box-shadow: 0 8px 25px rgba(23, 37, 45, 0.14);
-  font-size: 11px;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  font-size: 0.875rem;
 }
 .network-status span {
   display: inline-grid;
@@ -173,7 +198,7 @@ button {
 
 ::selection {
   background: var(--mint);
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .app-frame {

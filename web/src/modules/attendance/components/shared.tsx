@@ -19,7 +19,7 @@ export const STATUS_COLORS: Record<AttendanceStatus, string> = {
   PRESENT: "bg-mint text-teal",
   ABSENT: "bg-coral/10 text-coral",
   LATE: "bg-amber/20 text-ink",
-  LEAVE: "bg-navy/10 text-navy dark:text-mint",
+  LEAVE: "bg-navy/10 text-navy dark:bg-soft dark:text-ink",
 };
 
 export function localDate(date = new Date()): string {
@@ -74,8 +74,8 @@ export function StatusBox({ children }: { children: ReactNode }) {
 export function LoadingBox({ children }: { children: ReactNode }) {
   return (
     <StatusBox>
-      <span className="inline-flex items-center gap-2">
-        <LoaderCircle className="h-4 w-4 animate-spin" />
+      <span role="status" className="inline-flex items-center gap-2">
+        <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />
         {children}
       </span>
     </StatusBox>
@@ -90,7 +90,7 @@ export function ErrorBox({
   retry: () => void;
 }) {
   return (
-    <div className="rounded-lg border border-coral/30 bg-coral/5 p-5 text-sm text-ink">
+    <div role="alert" className="rounded-lg border border-coral/45 bg-coral/5 p-5 text-sm text-ink">
       <p className="font-semibold">We couldn&apos;t load this information.</p>
       <p className="mt-1 text-muted">{errorMessage(error)}</p>
       <button
@@ -128,7 +128,7 @@ export function Field({
 }) {
   return (
     <label className="block min-w-0 text-sm font-medium text-ink">
-      <span className="mb-1.5 block text-xs font-semibold text-muted">
+      <span className="mb-1.5 block text-sm font-semibold text-ink">
         {label}
       </span>
       {children}
@@ -167,7 +167,7 @@ export function SelectField({
 }
 
 export const inputClass =
-  "mt-1 block w-full rounded-md border border-line bg-panel px-3 py-2 text-sm text-ink focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal disabled:opacity-60";
+  "mt-1 block min-h-11 w-full min-w-0 rounded-lg border border-muted/50 bg-panel px-3 py-2 text-base font-normal text-ink focus:border-teal focus:ring-1 focus:ring-teal disabled:opacity-60 sm:text-sm";
 
 export function SummaryCard({
   label,

@@ -138,7 +138,7 @@ export default function ReportCardsWorkspace({
                     <ResultMetric label="Percentage" value={document.result.percentage == null ? "—" : `${document.result.percentage.toFixed(2)}%`} />
                     <ResultMetric label="GPA" value={document.result.gpa == null ? "—" : document.result.gpa.toFixed(2)} />
                   </div>
-                  <div className="mt-5 overflow-hidden rounded border border-slate-300">
+                  <div className="mt-5 overflow-x-auto rounded border border-slate-300 print:overflow-visible">
                     <table className="w-full text-left text-sm"><thead className="bg-slate-100"><tr><th className="p-2">Code</th><th className="p-2">Subject</th><th className="p-2">Marks</th><th className="p-2">Percent</th><th className="p-2">Grade</th><th className="p-2">Status</th></tr></thead>
                       <tbody>{document.subjects.map((subject) => <tr className="border-t border-slate-200" key={subject.code}><td className="p-2">{subject.code}</td><td className="p-2">{subject.name}</td><td className="p-2">{subject.weightedMarks ?? "—"} / {subject.weightedFull}</td><td className="p-2">{subject.percentage == null ? "—" : `${subject.percentage.toFixed(2)}%`}</td><td className="p-2">{subject.grade ?? "—"}</td><td className="p-2">{subject.status}</td></tr>)}</tbody>
                     </table>

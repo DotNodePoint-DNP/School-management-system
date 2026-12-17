@@ -89,6 +89,7 @@
 }
 .site-links {
   gap: clamp(16px, 3.1vw, 45px);
+  flex-wrap: wrap;
 }
 .site-links a {
   padding-block: 12px;

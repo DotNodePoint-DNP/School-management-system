@@ -501,27 +501,29 @@ function ClaimCard({
           <dd>{c.qr.merchant}</dd>
         </div>
       </dl>
-      <table className="w-full text-left text-sm">
-        <caption className="sr-only">Requested invoice payments</caption>
-        <thead className="text-muted">
-          <tr>
-            <th>Invoice</th>
-            <th className="text-right">Requested</th>
-            <th className="text-right">Currently due</th>
-          </tr>
-        </thead>
-        <tbody>
-          {c.allocations.map((a) => (
-            <tr key={a.invoice.number} className="border-t border-line">
-              <td className="py-2">{a.invoice.number}</td>
-              <td className="text-right tabular-nums">{money(a.amount)}</td>
-              <td className="text-right tabular-nums">
-                {money(a.outstanding)}
-              </td>
+      <div className="overflow-x-auto rounded-lg border border-line p-3">
+        <table className="w-full min-w-80 text-left text-sm">
+          <caption className="sr-only">Requested invoice payments</caption>
+          <thead className="text-muted">
+            <tr>
+              <th>Invoice</th>
+              <th className="text-right">Requested</th>
+              <th className="text-right">Currently due</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {c.allocations.map((a) => (
+              <tr key={a.invoice.number} className="border-t border-line">
+                <td className="py-2">{a.invoice.number}</td>
+                <td className="text-right tabular-nums">{money(a.amount)}</td>
+                <td className="text-right tabular-nums">
+                  {money(a.outstanding)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {c.payment && (
         <div>
           <p>

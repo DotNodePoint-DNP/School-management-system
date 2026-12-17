@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { ChevronDown, LoaderCircle } from "lucide-react";
 
 export const formFieldClass =
-  "mt-1 block w-full rounded-md border border-line bg-panel px-3 py-2.5 text-sm text-ink outline-none transition focus:border-teal focus:ring-1 focus:ring-teal disabled:opacity-60";
+  "mt-1.5 block min-h-11 w-full min-w-0 rounded-lg border border-muted/50 bg-panel px-3 py-2 text-base font-normal text-ink focus:border-teal focus:ring-1 focus:ring-teal disabled:opacity-60 sm:text-sm";
 
 export function AdmissionHeader({
   eyebrow = "Admissions workspace",
@@ -39,12 +39,12 @@ export function AdmissionField({
 }) {
   return (
     <label className="block min-w-0 text-sm font-medium text-ink">
-      <span className="block text-xs font-semibold text-muted">
+      <span className="block text-sm font-semibold text-ink">
         {label}
         {required && <span className="ml-1 text-coral">*</span>}
       </span>
       {children}
-      {hint && <span className="mt-1 block text-[11px] leading-4 text-muted">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs leading-5 text-muted">{hint}</span>}
     </label>
   );
 }
@@ -88,8 +88,8 @@ export function AdmissionSelect({
 export function AdmissionLoading({ children }: { children: ReactNode }) {
   return (
     <div className="rounded-lg border border-line bg-panel p-5 text-sm text-muted">
-      <span className="inline-flex items-center gap-2">
-        <LoaderCircle className="h-4 w-4 animate-spin" />
+      <span role="status" className="inline-flex items-center gap-2">
+        <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />
         {children}
       </span>
     </div>
@@ -104,7 +104,7 @@ export function AdmissionError({
   retry: () => void;
 }) {
   return (
-    <div className="rounded-lg border border-coral/30 bg-coral/5 p-5 text-sm text-ink">
+    <div role="alert" className="rounded-lg border border-coral/45 bg-coral/5 p-5 text-sm text-ink">
       <p className="font-semibold">We couldn&apos;t load this information.</p>
       <p className="mt-1 text-muted">
         {error instanceof Error ? error.message : "The request failed."}

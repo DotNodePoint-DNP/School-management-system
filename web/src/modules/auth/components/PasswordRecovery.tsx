@@ -50,9 +50,9 @@ export function PasswordRecovery({ mode }: { mode: "request" | "reset" }) {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-[#f4f0e8] px-5 text-[#183d3b]">
-      <section className="w-full max-w-md space-y-5 rounded border border-[#dfe0d5] bg-[#fffdf8] p-8">
-        <h1 className="font-serif text-3xl">
+    <main className="grid min-h-dvh place-items-center bg-background px-5 text-ink">
+      <section className="w-full max-w-md space-y-5 rounded-2xl border border-line bg-panel p-8">
+        <h1 className="text-2xl font-bold tracking-tight">
           {requesting ? "Forgot password?" : "Choose a new password"}
         </h1>
         {sent ? (
@@ -116,7 +116,7 @@ export function PasswordRecovery({ mode }: { mode: "request" | "reset" }) {
           If you haven’t verified your email or can’t access your inbox, contact
           the school office.
         </p>
-        <div className="flex gap-4 text-sm text-teal underline">
+        <div className="flex flex-wrap gap-4 text-sm font-semibold text-teal underline underline-offset-4">
           <Link href="/auth">Back to sign in</Link>
           {!requesting && (
             <Link href="/auth/forgot-password">Request a new link</Link>
