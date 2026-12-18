@@ -22,6 +22,16 @@ import {
   UpdateCalendarSettingsDto,
 } from './dto/calendar.dto.js';
 
+@Controller('school-calendar')
+export class SchoolCalendarController {
+  constructor(private readonly calendar: CalendarService) {}
+
+  @Get(':month')
+  month(@Param('month') month: string) {
+    return this.calendar.month(month);
+  }
+}
+
 @Controller('academic-years/:yearId/calendar')
 export class CalendarController {
   constructor(private readonly calendar: CalendarService) {}

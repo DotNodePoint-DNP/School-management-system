@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { getApiBaseUrl } from "@/lib/api/client";
+import { LoginIdentity } from "@/modules/auth/components/LoginIdentity";
+import { fallbackName, getProfile } from "@/modules/website/services/website";
 import { PortalInstall } from "@/components/PortalInstall";
 import { RoleLogin } from "@/modules/auth/components/RoleLogin";
 
@@ -10,6 +14,11 @@ export const metadata: Metadata = {
   description: "Sign in to the Pathivara vidhya mandir school portal.",
 };
 
+async function SchoolIdentity() {
+  const profile = await getProfile();
+  return <LoginIdentity name={profile?.nameEn || fallbackName} localName={profile?.nameNp} logo={profile?.hasLogo ? getApiBaseUrl() + "/website/profile/logo" : undefined} />;
+}
+
 export default async function AuthPage({
   searchParams,
 }: {
@@ -18,20 +27,12 @@ export default async function AuthPage({
   const checking = (await searchParams)["install-check"] === "1";
   return (
     <>
-      {/* Brave can offer installation before React hydrates the sign-in page. */}
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `
-        window.addEventListener("beforeinstallprompt", function capture(event) {
-          if (location.pathname !== "/auth" && location.pathname !== "/auth/") return;
-          event.preventDefault();
-          window.schoolPortalInstallOffer = event;
-        }, { once: true });
-      `,
-        }}
-      />
       <PortalInstall checking={checking} />
-      <RoleLogin />
+      <RoleLogin identity={
+        <Suspense fallback={<LoginIdentity name={fallbackName} />}>
+          <SchoolIdentity />
+        </Suspense>
+      } />
     </>
   );
 }

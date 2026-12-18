@@ -1,5 +1,6 @@
 // src/app/dashboard/page.tsx
 import { FamilyOverview } from "@/modules/family/FamilyOverview";
+import { OverviewLayout } from "@/modules/dashboard/components/OverviewLayout";
 import { DashboardOverview } from "@/modules/dashboard/components/DashboardOverview";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -22,6 +23,7 @@ export default async function DashboardPage() {
         description={modules.length ? undefined : "Your account has no dashboard modules assigned. Contact your school administrator for access."}
       />
 
+      <OverviewLayout>
       <DashboardOverview userId={user.id} roles={user.roles} permissions={user.permissions} />
       {modules.length > 0 && <h2 className="mb-3 text-lg font-semibold text-ink">Modules</h2>}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(min(14rem,100%),1fr))] gap-4">
@@ -51,6 +53,7 @@ export default async function DashboardPage() {
           );
         })}
       </div>
+      </OverviewLayout>
     </>
   );
 }

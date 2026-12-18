@@ -9,6 +9,7 @@ import {
   dateParts,
   daysBetweenIso,
   isoToDate,
+  parseIsoDate,
   requireDate,
   resolveDate,
   toIsoDate,
@@ -87,6 +88,48 @@ export class CalendarService {
     private readonly audit: AuditService,
     private readonly years: AcademicYearsService,
   ) {}
+
+  async month(month: string) {
+    if (!/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(month))
+      throw new BadRequestException('Use a month in YYYY-MM format');
+
+    const first = parseIsoDate(month + '-01', 'month');
+    const next = new Date(first);
+    next.setUTCMonth(next.getUTCMonth() + 1);
+    // Academic dates are SQL dates. Website events are instants in Nepal time.
+    const localMidnight = (date: Date) => new Date(toIsoDate(date) + 'T00:00:00+05:45');
+    const [years, events] = await Promise.all([
+      this.prisma.academicYear.findMany({
+        where: { startDate: { lt: next }, endDate: { gte: first } },
+        orderBy: { startDate: 'desc' },
+        select: {
+          startDate: true, endDate: true, weeklyOffDays: true,
+          calendarEntries: {
+            where: { date: { gte: first, lt: next } }, select: ENTRY_SELECT,
+          },
+        },
+      }),
+      this.prisma.websiteEvent.findMany({
+        where: {
+          published: true, startsAt: { lt: localMidnight(next) },
+          OR: [{ startsAt: { gte: localMidnight(first) } }, { endsAt: { gte: localMidnight(first) } }],
+        },
+        select: { id: true, title: true, slug: true, startsAt: true, endsAt: true, isAllDay: true, venue: true },
+        orderBy: [{ startsAt: 'asc' }, { title: 'asc' }, { id: 'asc' }],
+      }),
+    ]);
+    const days = [];
+    for (const day = new Date(first); day < next; day.setUTCDate(day.getUTCDate() + 1)) {
+      const year = years.find(y => y.startDate <= day && day <= y.endDate);
+      const entry = year?.calendarEntries.find(e => e.date.getTime() === day.getTime());
+      days.push({
+        ...dateParts(day),
+        kind: entry?.kind ?? (year ? (year.weeklyOffDays.includes(day.getUTCDay()) ? 'WEEKLY_OFF' : 'SCHOOL_DAY') : null),
+        name: entry?.name ?? null,
+      });
+    }
+    return { days, events };
+  }
 
   async get(yearId: string): Promise<CalendarResponse> {
     const year = await this.prisma.academicYear.findUnique({
