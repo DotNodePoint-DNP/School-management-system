@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, BookOpen, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useAuthStore } from "@/modules/auth/store/auth-store";
 import {
   validateIdentifier,
@@ -11,7 +11,7 @@ import {
 } from "@/modules/auth/validation";
 import { toast } from "sonner";
 
-export function RoleLogin() {
+export function RoleLogin({ identity }: { identity: ReactNode }) {
   const router = useRouter();
   const signIn = useAuthStore((state) => state.signIn);
   const [identifier, setIdentifier] = useState("");
@@ -54,19 +54,18 @@ export function RoleLogin() {
   }
 
   return (
-    <main className="flex min-h-dvh flex-col bg-background px-4 text-ink sm:px-8">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 border-b border-line py-4">
-        <Link href="/" className="inline-flex items-center gap-2.5 rounded font-semibold">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-navy text-white"><BookOpen size={20} aria-hidden /></span>
-          Pathivara Vidhya Mandir
-        </Link>
-        <Link href="/" className="inline-flex shrink-0 items-center gap-1.5 rounded text-sm font-medium text-muted hover:text-ink">
+    <main className="flex min-h-dvh flex-col justify-center bg-background px-4 py-6 text-ink sm:px-8 sm:py-12">
+      <div className="mx-auto w-full max-w-4xl">
+        <Link href="/" className="mb-4 inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold text-muted hover:text-ink">
           <ArrowLeft size={15} aria-hidden /> School website
         </Link>
-      </header>
-      <section className="mx-auto my-auto w-full max-w-md py-8 sm:py-14">
-        <div className="rounded-2xl border border-line bg-panel px-5 py-7 shadow-sm sm:p-9">
-          <h1 className="text-3xl font-bold tracking-tight">Portal sign-in</h1>
+      <section className="grid overflow-hidden rounded-3xl border border-line bg-panel shadow-lg md:grid-cols-[0.88fr_1.12fr]">
+        <div className="relative isolate flex items-center overflow-hidden bg-[#174743] px-5 py-6 text-white sm:px-8 md:p-10">
+          <div aria-hidden className="pointer-events-none absolute -bottom-32 -right-32 size-80 rounded-full border border-white/20 shadow-[0_0_0_22px_#ffffff08,0_0_0_48px_#ffffff08,0_0_0_76px_#ffffff08,0_0_0_108px_#ffffff08]" />
+          {identity}
+        </div>
+        <div className="min-w-0 px-5 py-7 sm:p-9 md:px-10 md:py-12">
+          <h1 className="text-3xl font-bold tracking-tight">Sign in to your portal</h1>
           <p className="mb-7 mt-2 text-sm leading-6 text-muted">Use the email or phone number and password provided by your school.</p>
           <form className="grid gap-[18px]" onSubmit={handleSubmit}>
             <label className="block text-sm font-semibold text-ink">
@@ -76,7 +75,7 @@ export function RoleLogin() {
                 autoComplete="username"
                 onChange={(event) => setIdentifier(event.target.value)}
                 maxLength={254}
-                placeholder="you@pathivara.example or +977 98..."
+                placeholder="Email or phone number"
                 required
                 type="text"
                 value={identifier}
@@ -130,6 +129,7 @@ export function RoleLogin() {
           </p>
         </div>
       </section>
+      </div>
     </main>
   );
 }

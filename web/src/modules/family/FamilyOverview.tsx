@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { OverviewLayout } from "@/modules/dashboard/components/OverviewLayout";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
@@ -22,7 +23,7 @@ export function FamilyOverview() {
     refetchInterval: 60000,
   });
   return (
-    <section className="mx-auto max-w-5xl space-y-6 text-ink">
+    <section className="space-y-6 text-ink">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-semibold">Family dashboard</h1>
@@ -31,6 +32,8 @@ export function FamilyOverview() {
           )}
         </div>
       </header>
+      <OverviewLayout>
+      <div className="space-y-6">
       <Failure error={home.error} retry={() => void home.refetch()} />
       {home.isPending && <p role="status">Loading your family dashboard…</p>}
       {home.data && (
@@ -65,7 +68,7 @@ export function FamilyOverview() {
                 office to link a student.
               </p>
             )}
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(19rem,100%),1fr))] gap-4">
               {home.data.children.map((c) => (
                 <article
                   key={c.id}
@@ -158,6 +161,8 @@ export function FamilyOverview() {
           </section>
         </>
       )}
+      </div>
+      </OverviewLayout>
     </section>
   );
 }
